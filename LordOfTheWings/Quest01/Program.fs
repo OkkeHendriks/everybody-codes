@@ -38,4 +38,7 @@ let shortfall3 (nr: int) =
     let x = if x0 % 2 = 0 then x0 + 1 else x0
     x * x - 1 - nr
 
-printfn "part 3 formula on part 2 notes (provisional): %d" (nrs2 |> Array.sumBy shortfall3)
+let nrs3 = Notes.load root 2026 1 3 |> Notes.ints
+
+printfn "count 3: %d" nrs3.Length
+printfn "answer 3: %d" (nrs3 |> Array.sumBy shortfall3)
