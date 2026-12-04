@@ -3,16 +3,16 @@ open System.IO
 open Prelude
 
 let root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."))
-let ns = Notes.load root 2026 1 1 |> Notes.ints
+let nrs = Notes.load root 2026 1 1 |> Notes.ints
 
-printfn "count: %d" ns.Length
+printfn "count: %d" nrs.Length
 
-let a =
-    ns
-    |> Array.map (fun n ->
-        let x = int (ceil (sqrt (float n)))
-        let r = x * x
-        r - n)
+let answer =
+    nrs
+    |> Array.map (fun nr ->
+        let x = int (ceil (sqrt (float nr)))
+        let required = x * x
+        required - nr)
     |> Array.sum
 
-printfn "answer: %d" a
+printfn "answer: %d" answer
