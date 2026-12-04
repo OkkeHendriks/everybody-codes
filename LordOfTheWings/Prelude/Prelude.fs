@@ -67,3 +67,8 @@ module Notes =
     /// Notes split into lines, with a trailing blank line removed.
     let lines (text: string) : string[] =
         text.ReplaceLineEndings("\n").TrimEnd('\n').Split('\n')
+
+    /// Parses comma and/or whitespace separated integers.
+    let ints (text: string) : int[] =
+        text.Split([| ','; ' '; '\n'; '\r'; '\t' |], StringSplitOptions.RemoveEmptyEntries)
+        |> Array.map int

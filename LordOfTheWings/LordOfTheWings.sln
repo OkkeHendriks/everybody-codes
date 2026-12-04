@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Prelude", "Prelude\Prelude.fsproj", "{6333AB55-FB55-4F32-8E60-977192CB3CB8}"
 EndProject
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Quest01", "Quest01\Quest01.fsproj", "{00D29FAC-9D74-4BC1-8D84-283E7545EAD0}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{00D29FAC-9D74-4BC1-8D84-283E7545EAD0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{00D29FAC-9D74-4BC1-8D84-283E7545EAD0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{00D29FAC-9D74-4BC1-8D84-283E7545EAD0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{00D29FAC-9D74-4BC1-8D84-283E7545EAD0}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
