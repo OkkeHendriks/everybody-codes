@@ -31,3 +31,11 @@ let answer2 =
     |> Array.sum
 
 printfn "answer 2: %d" answer2
+
+// Part 3 formula: frame is x^2 - 1, x must be odd (and at least 3)
+let shortfall3 (nr: int) =
+    let x0 = max 3 (int (ceil (sqrt (float (nr + 1)))))
+    let x = if x0 % 2 = 0 then x0 + 1 else x0
+    x * x - 1 - nr
+
+printfn "part 3 formula on part 2 notes (provisional): %d" (nrs2 |> Array.sumBy shortfall3)
