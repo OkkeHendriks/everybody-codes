@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{F2A71F9B-5D33-465A-A702-920D77279786}") = "Prelude", "Prelude\Prelude.fsproj", "{6333AB55-FB55-4F32-8E60-977192CB3CB8}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6333AB55-FB55-4F32-8E60-977192CB3CB8}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
