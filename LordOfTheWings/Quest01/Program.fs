@@ -16,3 +16,17 @@ let answer =
     |> Array.sum
 
 printfn "answer: %d" answer
+
+let nrs2 = Notes.load root 2026 1 2 |> Notes.ints
+
+printfn "count 2: %d" nrs2.Length
+
+let answer2 =
+    nrs2
+    |> Array.map (fun nr ->
+        let x = max 3 (int (ceil (sqrt (float nr))))
+        let required = x * x - (x - 2) * (x - 2)
+        required - nr)
+    |> Array.sum
+
+printfn "answer 2: %d" answer2
