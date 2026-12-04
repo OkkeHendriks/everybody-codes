@@ -24,7 +24,8 @@ printfn "count 2: %d" nrs2.Length
 let answer2 =
     nrs2
     |> Array.map (fun nr ->
-        let x = max 3 (int (ceil (sqrt (float nr))))
+        // smallest x >= 3 whose frame x^2 - (x-2)^2 holds nr
+        let x = Seq.initInfinite ((+) 3) |> Seq.find (fun x -> x * x - (x - 2) * (x - 2) >= nr)
         let required = x * x - (x - 2) * (x - 2)
         required - nr)
     |> Array.sum
