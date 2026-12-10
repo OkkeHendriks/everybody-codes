@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai
+from . import ai, commands
 from .tv import TV, TVError
 
 class Act(BaseModel):
@@ -58,9 +58,19 @@ def make_app(tv: TV | None = None) -> FastAPI:
 
     @app.post("/api/ask", dependencies=[Depends(auth)])
     async def ask(s: Say):
+        """Voice/typed command. Local rules first; Claude only as optional fallback."""
+        steps = commands.parse(s.text)
+        if steps is not None:
+            try:
+                for a, v in steps:
+                    await tv.do(a, v)
+            except (TVError, ValueError) as exc:
+                raise HTTPException(400, str(exc))
+            return {"reply": "Done: " + ", ".join(a if v is None else f"{a} {v}" for a, v in steps),
+                    "via": "local"}
         if not os.environ.get("ANTHROPIC_API_KEY"):
-            raise HTTPException(503, "ANTHROPIC_API_KEY not set")
-        return {"reply": await ai.run(tv, s.text)}
+            raise HTTPException(422, f"Not understood: '{s.text}'")
+        return {"reply": await ai.run(tv, s.text), "via": "claude"}
 
     @app.get("/")
     async def index():

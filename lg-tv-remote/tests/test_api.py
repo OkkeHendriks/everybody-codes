@@ -68,3 +68,25 @@ def test_match():
     assert _match("you tube", {"a": "YouTube"}) == "a"
     with pytest.raises(TVError):
         _match("x", {"a": "YouTube"})
+
+
+from app.commands import parse
+
+
+def test_parse():
+    assert parse("Open YouTube and set volume to 15") == [("launch_app", "youtube"), ("volume_set", 15)]
+    assert parse("Please turn the TV off.") == [("power_off", None)]
+    assert parse("unmute") == [("unmute", None)]
+    assert parse("switch to HDMI 2") == [("set_input", "hdmi 2")]
+    assert parse("zet de tv aan") == [("power_on", None)]
+    assert parse("volume 20") == [("volume_set", 20)]
+    assert parse("tell me a joke") is None
+
+
+def test_ask_local(setup, monkeypatch):
+    tv, c = setup
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    j = c.post("/api/ask", json={"text": "open netflix and mute"}).json()
+    assert j["via"] == "local"
+    assert ("launch_app", ("netflix",)) in tv.client.calls and ("set_mute", (True,)) in tv.client.calls
+    assert c.post("/api/ask", json={"text": "tell me a joke"}).status_code == 422

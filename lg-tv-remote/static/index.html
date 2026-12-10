@@ -26,7 +26,8 @@ button.ok{background:var(--acc);color:#fff}
 </div>
 <div class="row"><select id="apps"></select><button id="go">Open</button></div>
 <div class="row" style="margin-top:8px"><select id="inputs"></select><button id="goin">Input</button></div>
-<div class="row" style="margin-top:16px"><input id="q" placeholder="Ask: put on YouTube, volume 20…"><button id="ask">Ask</button></div>
+<div class="row" style="margin-top:16px"><input id="q" placeholder="Say or type: open YouTube, volume 20…"><button id="ask">Send</button></div>
+<div class="row" style="margin-top:8px"><button id="mic" style="flex:1">🎤 Speak</button><select id="lang" style="flex:0 0 110px"><option value="en-GB">English</option><option value="nl-NL">Nederlands</option></select></div>
 <div id="reply"></div>
 <div class="row" style="margin-top:16px"><input id="tok" type="password" placeholder="Token (if set)"></div>
 </main><script>
@@ -41,6 +42,14 @@ document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>act('key',b
 $('#go').onclick=()=>act('launch_app',$('#apps').value);
 $('#goin').onclick=()=>act('set_input',$('#inputs').value);
 $('#ask').onclick=async()=>{$('#reply').textContent='…';try{$('#reply').textContent=(await call('/api/ask',{text:$('#q').value})).reply;refresh()}catch(e){$('#reply').textContent=e.message}};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#lang').value=localStorage.lang||'en-GB';$('#lang').onchange=()=>localStorage.lang=$('#lang').value;
+if(!SR||!isSecureContext){$('#mic').disabled=true;$('#mic').textContent=SR?'🎤 needs HTTPS':'🎤 not supported'}
+else $('#mic').onclick=()=>{const r=new SR();r.lang=$('#lang').value;r.interimResults=false;
+ $('#mic').textContent='🎤 Listening…';
+ r.onresult=e=>{$('#q').value=e.results[0][0].transcript;$('#ask').click()};
+ r.onerror=e=>{$('#reply').textContent='Mic: '+e.error};
+ r.onend=()=>$('#mic').textContent='🎤 Speak';r.start()};
 const fill=(el,xs)=>{if(el.options.length!==xs.length)el.replaceChildren(...xs.map(x=>new Option(x)))};
 async function refresh(){try{const s=await call('/api/status');
  $('#st').textContent=s.connected?`${s.on?'On':'Off'} · vol ${s.volume}${s.muted?' (muted)':''} · ${s.app||''}`:'TV not connected (off or unpaired)';
