@@ -1,0 +1,20 @@
+# AI coding environment for display on the TV. Run this inside a dedicated VM, not on haos/infra.
+services:
+  opencode:
+    build: .
+    environment:
+      OPENCODE_SERVER_PASSWORD: ${OPENCODE_SERVER_PASSWORD:?set a long password in .env}
+      # Model provider key. Leave empty and add it in the web UI instead if you prefer.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    # LAN address of this VM. Never 0.0.0.0 on a machine with a public interface.
+    ports: ["${BIND_IP:-127.0.0.1}:4096:4096"]
+    volumes:
+      - ./workspace:/workspace          # the only project files the agent can see
+      - opencode-state:/home/agent/.local/share/opencode
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 512
+    restart: unless-stopped
+volumes:
+  opencode-state:

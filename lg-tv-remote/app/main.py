@@ -27,7 +27,8 @@ STATIC = Path(__file__).parent.parent / "static"
 
 def make_app(tv: TV | None = None) -> FastAPI:
     tv = tv or TV(os.environ["TV_HOST"], os.environ.get("TV_MAC"),
-                  Path(os.environ.get("DATA_DIR", "data")) / "tv_key.json")
+                  Path(os.environ.get("DATA_DIR", "data")) / "tv_key.json",
+                  os.environ.get("CODING_URL"))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):

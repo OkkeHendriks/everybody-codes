@@ -13,6 +13,7 @@ KEYS = {
     "menu": "MENU", "info": "INFO", "exit": "EXIT", "guide": "GUIDE",
 }
 FIXED = [  # (regex over the whole clause, action) checked in order
+    (r"(?:open |show |start )?(?:the )?(?:coding(?: environment)?|opencode|open code|code editor)", "open_url"),
     (r"(?:un ?mute|geluid aan|demp uit)", "unmute"),
     (r"(?:mute|silence|geluid uit|dempen|demp)", "mute"),
     (r"(?:volume up|louder|turn (?:it )?up|harder|luider|volume omhoog)", "volume_up"),

@@ -90,3 +90,13 @@ def test_ask_local(setup, monkeypatch):
     assert j["via"] == "local"
     assert ("launch_app", ("netflix",)) in tv.client.calls and ("set_mute", (True,)) in tv.client.calls
     assert c.post("/api/ask", json={"text": "tell me a joke"}).status_code == 422
+
+
+def test_open_coding(tmp_path):
+    tv = TV("1.2.3.4", None, tmp_path / "k.json", "http://h:4096")
+    tv.client = FakeClient()
+    assert parse("open coding") == [("open_url", None)]
+    asyncio.run(tv.do("open_url"))
+    assert ("launch_app_with_params", ("com.webos.app.browser", {"target": "http://h:4096"})) in tv.client.calls
+    with pytest.raises(TVError):
+        asyncio.run(tv.do("open_url", "file:///etc/passwd"))

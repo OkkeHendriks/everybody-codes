@@ -13,7 +13,7 @@ from aiowebostv.buttons import BUTTONS
 ACTIONS = [
     "key", "volume_set", "volume_up", "volume_down", "mute", "unmute",
     "power_on", "power_off", "launch_app", "set_input", "notify",
-    "channel_up", "channel_down", "play", "pause", "stop", "status",
+    "channel_up", "channel_down", "play", "pause", "stop", "status", "open_url",
 ]
 
 
@@ -39,8 +39,8 @@ def _match(query: str, options: dict[str, str]) -> str:
 
 
 class TV:
-    def __init__(self, host: str, mac: str | None, key_file: Path):
-        self.host, self.mac, self.key_file = host, mac, key_file
+    def __init__(self, host: str, mac: str | None, key_file: Path, coding_url: str | None = None):
+        self.host, self.mac, self.key_file, self.coding_url = host, mac, key_file, coding_url
         self.client: WebOsClient | None = None
         self._lock = asyncio.Lock()
 
@@ -118,6 +118,11 @@ class TV:
         elif action == "set_input":
             ins = {i: a.get("label", i) for i, a in c.tv_state.inputs.items()}
             await c.set_input(_match(str(value), ins))
+        elif action == "open_url":
+            url = str(value or self.coding_url or "")
+            if not url.startswith(("http://", "https://")):
+                raise TVError("open_url needs an http(s) URL or CODING_URL to be set")
+            await c.launch_app_with_params("com.webos.app.browser", {"target": url})
         elif action == "notify":
             await c.send_message(str(value))
         elif action == "channel_up":
