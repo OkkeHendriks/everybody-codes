@@ -1,7 +1,0 @@
-services:
-  tv-remote:
-    build: .
-    env_file: .env
-    ports: ["8080:8080"]   # keep LAN-only; do not forward on the router
-    volumes: ["./data:/data"]   # stores the TV pairing key
-    restart: unless-stopped
