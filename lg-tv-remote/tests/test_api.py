@@ -1,0 +1,70 @@
+import asyncio
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import make_app
+from app.tv import TV, TVError, _match
+
+
+class FakeClient:
+    client_key = "k"
+    def __init__(self):
+        self.calls = []
+        s = type("S", (), {})()
+        s.apps = {"netflix": {"title": "Netflix"}, "youtube.leanback.v4": {"title": "YouTube"}}
+        s.inputs = {"HDMI_2": {"label": "HDMI 2"}}
+        s.is_on, s.volume, s.muted, s.current_app_id = True, 12, False, "netflix"
+        self.tv_state = s
+    def is_connected(self): return True
+    async def disconnect(self): pass
+    def __getattr__(self, name):
+        async def f(*a): self.calls.append((name, a))
+        return f
+
+
+@pytest.fixture
+def setup(tmp_path, monkeypatch):
+    monkeypatch.delenv("REMOTE_TOKEN", raising=False)
+    tv = TV("1.2.3.4", "aa:bb:cc:dd:ee:ff", tmp_path / "key.json")
+    tv.client = FakeClient()
+    return tv, TestClient(make_app(tv))
+
+
+def test_status(setup):
+    _, c = setup
+    j = c.get("/api/status").json()
+    assert j["volume"] == 12 and j["app"] == "Netflix" and "YouTube" in j["apps"]
+
+
+def test_actions(setup):
+    tv, c = setup
+    assert c.post("/api/action", json={"action": "launch_app", "value": "youtube"}).status_code == 200
+    assert ("launch_app", ("youtube.leanback.v4",)) in tv.client.calls
+    c.post("/api/action", json={"action": "volume_set", "value": 150})
+    assert ("set_volume", (100,)) in tv.client.calls
+    c.post("/api/action", json={"action": "key", "value": "home"})
+    assert ("button", ("HOME",)) in tv.client.calls
+    c.post("/api/action", json={"action": "set_input", "value": "hdmi2"})
+    assert ("set_input", ("HDMI_2",)) in tv.client.calls
+
+
+def test_bad_inputs(setup):
+    _, c = setup
+    assert c.post("/api/action", json={"action": "explode"}).status_code == 400
+    assert c.post("/api/action", json={"action": "key", "value": "NOPE"}).status_code == 400
+    assert c.post("/api/action", json={"action": "launch_app", "value": "zzzzzz"}).status_code == 400
+
+
+def test_token(setup, monkeypatch):
+    _, c = setup
+    monkeypatch.setenv("REMOTE_TOKEN", "s3cret")
+    assert c.get("/api/status").status_code == 401
+    assert c.get("/api/status", headers={"X-Token": "s3cret"}).status_code == 200
+
+
+def test_match():
+    assert _match("you tube", {"a": "YouTube"}) == "a"
+    with pytest.raises(TVError):
+        _match("x", {"a": "YouTube"})

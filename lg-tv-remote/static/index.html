@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>TV remote</title>
+<style>
+:root{color-scheme:dark light;--bg:#14161a;--fg:#e8eaed;--btn:#262a31;--acc:#4f8cff}
+@media(prefers-color-scheme:light){:root{--bg:#f3f4f6;--fg:#15171a;--btn:#e2e5ea}}
+body{margin:0;font:16px system-ui;background:var(--bg);color:var(--fg);display:flex;justify-content:center}
+main{width:100%;max-width:380px;padding:16px;box-sizing:border-box}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+button{background:var(--btn);color:var(--fg);border:0;border-radius:14px;padding:16px 0;font-size:16px;touch-action:manipulation}
+button:active{background:var(--acc)}
+button.ok{background:var(--acc);color:#fff}
+.row{display:flex;gap:8px}input,select{flex:1;padding:12px;border-radius:12px;border:1px solid #8884;background:var(--btn);color:var(--fg);font-size:16px}
+#st{font-size:14px;opacity:.8;min-height:20px}#reply{font-size:14px;min-height:20px}
+</style></head><body><main>
+<div id="st">connecting…</div>
+<div class="grid">
+<button data-a="power_on">Power on</button><button data-a="power_off">Power off</button><button data-a="mute">Mute</button>
+<button data-k="HOME">Home</button><button data-k="UP">▲</button><button data-k="BACK">Back</button>
+<button data-k="LEFT">◀</button><button class="ok" data-k="ENTER">OK</button><button data-k="RIGHT">▶</button>
+<button data-k="MENU">Menu</button><button data-k="DOWN">▼</button><button data-k="INFO">Info</button>
+<button data-a="volume_down">Vol −</button><button data-a="unmute">Unmute</button><button data-a="volume_up">Vol +</button>
+<button data-a="channel_down">Ch −</button><button data-a="play">Play</button><button data-a="channel_up">Ch +</button>
+<button data-a="pause">Pause</button><button data-a="stop">Stop</button><button data-k="EXIT">Exit</button>
+</div>
+<div class="row"><select id="apps"></select><button id="go">Open</button></div>
+<div class="row" style="margin-top:8px"><select id="inputs"></select><button id="goin">Input</button></div>
+<div class="row" style="margin-top:16px"><input id="q" placeholder="Ask: put on YouTube, volume 20…"><button id="ask">Ask</button></div>
+<div id="reply"></div>
+<div class="row" style="margin-top:16px"><input id="tok" type="password" placeholder="Token (if set)"></div>
+</main><script>
+const $=s=>document.querySelector(s),tok=$('#tok');tok.value=localStorage.tok||'';
+tok.onchange=()=>localStorage.tok=tok.value;
+const H=()=>({'Content-Type':'application/json','X-Token':tok.value});
+async function call(url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:H(),body:body&&JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j}
+const act=(action,value)=>call('/api/action',{action,value}).then(refresh,e=>$('#st').textContent=e.message);
+document.querySelectorAll('button[data-a]').forEach(b=>b.onclick=()=>act(b.dataset.a));
+document.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>act('key',b.dataset.k));
+$('#go').onclick=()=>act('launch_app',$('#apps').value);
+$('#goin').onclick=()=>act('set_input',$('#inputs').value);
+$('#ask').onclick=async()=>{$('#reply').textContent='…';try{$('#reply').textContent=(await call('/api/ask',{text:$('#q').value})).reply;refresh()}catch(e){$('#reply').textContent=e.message}};
+const fill=(el,xs)=>{if(el.options.length!==xs.length)el.replaceChildren(...xs.map(x=>new Option(x)))};
+async function refresh(){try{const s=await call('/api/status');
+ $('#st').textContent=s.connected?`${s.on?'On':'Off'} · vol ${s.volume}${s.muted?' (muted)':''} · ${s.app||''}`:'TV not connected (off or unpaired)';
+ if(s.connected){fill($('#apps'),s.apps);fill($('#inputs'),s.inputs)}}catch(e){$('#st').textContent=e.message}}
+refresh();setInterval(refresh,10000);
+</script></body></html>
